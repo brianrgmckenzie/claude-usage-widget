@@ -259,6 +259,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
 const usd = (n) => n >= 100 ? '$' + Math.round(n) : '$' + n.toFixed(2);
 const dur = (ms) => { if (ms <= 0) return '0m'; const m = Math.round(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`; };
@@ -367,7 +368,7 @@ function render({ data: d, cfg }) {
 
   const tot = d.models.reduce((a, m) => a + m.tokens, 0) || 1;
   $('ribbon').innerHTML = d.models.length ? d.models.map((m, i) => `<i style="flex:${m.tokens / tot};background:${PAL[i % 5]}"></i>`).join('') : '<i style="flex:1;background:rgba(var(--ink),.1)"></i>';
-  $('legend').innerHTML = d.models.map((m, i) => `<div><span class="sw" style="background:${PAL[i % 5]}"></span><span class="nm">${m.name}</span><span class="vl">${usd(m.cost)}</span></div>`).join('') || '<div><span class="nm" style="color:var(--dim)">no usage yet this week</span></div>';
+  $('legend').innerHTML = d.models.map((m, i) => `<div><span class="sw" style="background:${PAL[i % 5]}"></span><span class="nm">${esc(m.name)}</span><span class="vl">${usd(m.cost)}</span></div>`).join('') || '<div><span class="nm" style="color:var(--dim)">no usage yet this week</span></div>';
 
   footprint(d.calls.week);
   $('cs-w').textContent = usd(Math.max(0, d.cache.savedWeek)); $('cs-m').textContent = usd(Math.max(0, d.cache.savedMonth));
@@ -378,7 +379,7 @@ function render({ data: d, cfg }) {
   $('t-cache').innerHTML = ct ? `${Math.round((d.cache.read / ct) * 100)}<small style="font-size:12px;opacity:.5">%</small>` : '–';
 
   const pt = d.projects.reduce((a, p) => a + p.tokens, 0) || 1;
-  $('projects').innerHTML = d.projects.map((p, i) => `<div><span class="sw" style="background:${PAL[(i + 2) % 5]}"></span><span class="nm" title="${p.name}">${p.name}</span><span class="vl">${Math.round((p.tokens / pt) * 100)}%</span></div>`).join('') || '<div><span class="nm" style="color:var(--dim)">–</span></div>';
+  $('projects').innerHTML = d.projects.map((p, i) => `<div><span class="sw" style="background:${PAL[(i + 2) % 5]}"></span><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span><span class="vl">${Math.round((p.tokens / pt) * 100)}%</span></div>`).join('') || '<div><span class="nm" style="color:var(--dim)">–</span></div>';
 
   if (!['INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
     $('in-s').value = cfg.sessionLimit || ''; $('in-w').value = cfg.weeklyLimit || '';
